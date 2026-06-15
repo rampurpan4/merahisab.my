@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>अल्ताफ मैनेजमेंट सिस्टम</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background:#f0f2f5; color:#333; padding:20px; }
+        .card { background:#fff; max-width:500px; margin:40px auto; padding:30px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.1); }
+        .wide-card { background:#fff; max-width:1100px; margin:20px auto; padding:30px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.1); }
+        h2 { margin-bottom:20px; color:#1a73e8; text-align:center; }
+        .form-group { margin-bottom:15px; }
+        label { display:block; margin-bottom:5px; font-weight:600; font-size:14px; }
+        input, select, textarea { width:100%; padding:11px; border:1px solid #ccc; border-radius:6px; font-size:15px; }
+        button { width:100%; padding:12px; background:#1a73e8; color:#fff; border:none; border-radius:6px; font-size:16px; font-weight:bold; cursor:pointer; margin-top:10px; }
+        button:hover { background:#1557b0; }
+        .btn-danger { background:#d93025; }
+        .btn-danger:hover { background:#b31412; }
+        .btn-secondary { background:#5f6368; }
+        .btn-secondary:hover { background:#474a4d; }
+        .switch-link { text-align:center; margin-top:15px; font-size:14px; color:#5f6368; }
+        .switch-link span { color:#1a73e8; cursor:pointer; font-weight:600; }
+        .hidden { display:none !important; }
+        .navbar { display:flex; justify-content:space-between; align-items:center; background:#1a73e8; padding:15px 30px; color:#fff; border-radius:8px; margin-bottom:20px; }
+        .navbar button { width:auto; margin:0; padding:8px 15px; background:#d93025; }
+        .grid-container { display:grid; grid-template-columns:1fr 2fr; gap:20px; max-width:1200px; margin:0 auto; }
+        @media (max-width: 768px) { .grid-container { grid-template-columns: 1fr; } }
+        table { width:100%; border-collapse:collapse; margin-top:15px; background:#fff; }
+        table, th, td { border:1px solid #dee2e6; }
+        th, td { padding:12px; text-align:left; font-size:14px; }
+        th { background:#f8f9fa; }
+        .action-btns button { width:auto; padding:5px 10px; font-size:12px; margin-right:5px; display:inline-block; }
+        .badge { padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold; }
+        .badge-success { background:#e6f4ea; color:#137333; }
+        .badge-warning { background:#fef7e0; color:#b06000; }
+        .search-box { margin-bottom:15px; display:flex; gap:10px; }
+        .popup { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; z-index:999; }
+        .popup-content { background:#fff; padding:20px; border-radius:8px; width:320px; text-align:center; }
+        .status-ok { text-align:center; color:green; font-size:12px; margin-top:10px; font-weight:bold; }
+    </style>
+</head>
+<body>
+
+    <!-- लॉगिन / साइनअप स्क्रीन -->
+    <div id="auth-container">
+        <div id="login-box" class="card">
+            <h2>सिस्टम लॉगिन</h2>
+            <div class="form-group"><label>यूज़र ID (User ID)</label><input type="text" id="login-id" placeholder="ID डालें"></div>
+            <div class="form-group"><label>पासवर्ड (Password)</label><input type="password" id="login-pass" placeholder="पासवर्ड डालें"></div>
+            <button id="main-login-btn" type="button">लॉगिन (Login)</button>
+            <div class="switch-link">नया यूज़र? <span id="to-signup-btn">यहाँ साइनअप करें</span></div>
+            <div class="switch-link"><span id="to-forgot-btn">पासवर्ड भूल गए?</span></div>
+            <div class="status-ok">✓ सिस्टम एक्टिव है</div>
+        </div>
+
+        <div id="signup-box" class="card hidden">
+            <h2>नया अकाउंट अनुरोध (Sign Up)</h2>
+            <div class="form-group"><label>आपका पूरा नाम</label><input type="text" id="signup-name"></div>
+            <div class="form-group"><label>मनपसंद यूज़र ID</label><input type="text" id="signup-id"></div>
+            <div class="form-group"><label>पासवर्ड</label><input type="password" id="signup-pass"></div>
+            <button id="main-signup-btn" type="button">अनुरोध भेजें</button>
+            <div class="switch-link">पहले से अकाउंट है? <span id="to-login-btn">लॉगिन करें</span></div>
+        </div>
+
+        <div id="forgot-box" class="card hidden">
+            <h2>पासवर्ड भूल गए?</h2>
+            <p style="font-size:14px; margin-bottom:15px; color:#5f6368; text-align:center;">कृपया एडमिन (अल्ताफ) से संपर्क करें। केवल वही आपका पासवर्ड रीसेट कर सकते हैं।</p>
+            <button class="btn-secondary" id="forgot-back-btn" type="button">वापस जाएँ</button>
+        </div>
+    </div>
+
+    <!-- मुख्य डेटा एंट्री डैशबोर्ड -->
+    <div id="main-dashboard" class="hidden">
+        <div class="navbar">
+            <h3 id="welcome-text">डैशबोर्ड</h3>
+            <button id="logout-btn-1" type="button">लॉगआउट (Log Out)</button>
+        </div>
+
+        <div class="grid-container">
+            <!-- एंट्री फॉर्म -->
+            <div class="card" style="margin:0; max-width:100%;">
+                <h3 style="margin-bottom:15px; color:#1a73e8;" id="form-title">Beneficiary डेटा एंट्री</h3>
+                <input type="hidden" id="edit-index" value="">
+                <div class="form-group"><label>Beneficiary Name</label><input type="text" id="b-name"></div>
+                <div class="form-group"><label>Beneficiary ID</label><input type="text" id="b-id"></div>
+                <div class="form-group"><label>Address</label><textarea id="b-address" rows="3"></textarea></div>
+                <div class="form-group">
+                    <label>Payment Status</label>
+                    <select id="b-payment"><option value="Done">Done</option><option value="Not Done">Not Done</option></select>
+                </div>
+                <div class="form-group"><label>Remarks</label><input type="text" id="b-remarks"></div>
+                <button id="save-btn" type="button">डेटा सेव करें</button>
+                <button id="cancel-btn" class="btn-secondary hidden" type="button">रद्द करें</button>
+            </div>
+
+            <!-- डेटा टेबल -->
+            <div class="card" style="margin:0; max-width:100%;">
+                <h3>डेटा लिस्ट और सर्च</h3>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Name, ID या Address से सर्च करें...">
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th><th>ID</th><th>Address</th><th>Payment</th><th>Remarks</th><th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- एडमिन अप्रूवल पैनल -->
+    <div id="admin-panel" class="wide-card hidden">
+        <div class="navbar" style="background:#202124;">
+            <h3>नमस्ते एडमिन (अल्ताफ)! अप्रूवल डैशबोर्ड</h3>
+            <button id="logout-btn-2" type="button">लॉगआउट</button>
+        </div>
+        <p style="margin-bottom:15px;">यहाँ नए साइनअप करने वाले लोगों की लिस्ट दिखेगी। उन्हें 'Approve' करने के बाद ही वो काम कर पाएंगे।</p>
+        <table>
+            <thead>
+                <tr><th>नाम</th><th>यूज़र ID</th><th>स्टेटस</th><th>एक्शन</th></tr>
+            </thead>
+            <tbody id="approval-table-body"></tbody>
+        </table>
+        <button class="btn-secondary" style="width:auto; margin-top:20px;" id="go-to-user-mode-btn" type="button">डेटा एंट्री स्क्रीन पर जाएँ</button>
+    </div>
+
+    <!-- डिलीट कन्फर्मेशन पॉपअप -->
+    <div id="delete-popup" class="popup hidden">
+        <div class="popup-content">
+            <h3 style="color:#d93025; margin-bottom:10px;">डेटा डिलीट करें</h3>
+            <p style="font-size:14px; margin-bottom:15px;">डिलीट करने के लिए एडमिन पासवर्ड डालें:</p>
+            <input type="password" id="delete-password-input" placeholder="पासवर्ड डालें" style="margin-bottom:15px;">
+            <button class="btn-danger" id="confirm-delete-btn" type="button">हाँ, डिलीट करें</button>
+            <button class="btn-secondary" style="margin-top:5px;" id="close-popup-btn" type="button">रद्द करें</button>
+        </div>
+    </div>
+
+    <script>
+        // एडमिन फिक्स क्रेडेंशियल्स
+        const ADMIN_ID = "altaf003";
+        const ADMIN_PASS = "565934";
+
+        // डेटाबेस (लोकल मेमोरी)
+        let users = JSON.parse(localStorage.getItem('sys_users')) || [];
+        let beneficiaries = JSON.parse(localStorage.getItem('sys_b_data')) || [];
+        let currentUser = null;
+        let deleteTargetIndex = null;
+
+        // स्क्रीन बदलने का फंक्शन
+        function showBox(boxId) {
+            document.getElementById('login-box').classList.add('hidden');
+            document.getElementById('signup-box').classList.add('hidden');
+            document.getElementById('forgot-box').classList.add('hidden');
+            document.getElementById(boxId).classList.remove('hidden');
+        }
+
+        // इवेंट लिस्टनर्स (क्लिक काम करने के लिए सबसे सुरक्षित तरीका)
+        window.onload = function() {
+            document.getElementById('to-signup-btn').onclick = function() { showBox('signup-box'); };
+            document.getElementById('to-login-btn').onclick = function() { showBox('login-box'); };
+            document.getElementById('to-forgot-btn').onclick = function() { showBox('forgot-box'); };
+            document.getElementById('forgot-back-btn').onclick = function() { showBox('login-box'); };
+            
+            document.getElementById('main-login-btn').onclick = handleLogin;
